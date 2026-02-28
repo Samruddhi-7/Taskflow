@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TASKFLOW — Mission Control</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:wght@300;400;600;700;900&family=Barlow+Condensed:wght@700;900&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- Background Grid -->
+  <div class="bg-grid"></div>
+  <div class="scanline"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">
+        <span class="logo-bracket">[</span>
+        <span class="logo-text">TASKFLOW</span>
+        <span class="logo-bracket">]</span>
+      </div>
+      <div class="header-sub">MISSION CONTROL v2.0</div>
+    </div>
+    <div class="header-right">
+      <div class="stat-block">
+        <span class="stat-label">TOTAL</span>
+        <span class="stat-value" id="stat-total">0</span>
+      </div>
+      <div class="stat-block">
+        <span class="stat-label">PENDING</span>
+        <span class="stat-value accent-yellow" id="stat-pending">0</span>
+      </div>
+      <div class="stat-block">
+        <span class="stat-label">DONE</span>
+        <span class="stat-value accent-green" id="stat-done">0</span>
+      </div>
+      <div class="clock" id="live-clock">--:--:--</div>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <main class="main">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-title">FILTERS</div>
+        <button class="filter-btn active" data-filter="all">
+          <span class="filter-icon">◈</span> ALL TASKS
+        </button>
+        <button class="filter-btn" data-filter="today">
+          <span class="filter-icon">◉</span> TODAY
+        </button>
+        <button class="filter-btn" data-filter="pending">
+          <span class="filter-icon">◌</span> PENDING
+        </button>
+        <button class="filter-btn" data-filter="completed">
+          <span class="filter-icon">◆</span> COMPLETED
+        </button>
+        <button class="filter-btn" data-filter="overdue">
+          <span class="filter-icon">⚠</span> OVERDUE
+        </button>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-title">PRIORITY</div>
+        <button class="filter-btn" data-filter="critical">
+          <span class="filter-icon prio-critical">■</span> CRITICAL
+        </button>
+        <button class="filter-btn" data-filter="high">
+          <span class="filter-icon prio-high">■</span> HIGH
+        </button>
+        <button class="filter-btn" data-filter="medium">
+          <span class="filter-icon prio-medium">■</span> MEDIUM
+        </button>
+        <button class="filter-btn" data-filter="low">
+          <span class="filter-icon prio-low">■</span> LOW
+        </button>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-title">PROGRESS</div>
+        <div class="progress-ring-wrap">
+          <svg class="progress-ring" viewBox="0 0 100 100">
+            <circle class="ring-bg" cx="50" cy="50" r="40"/>
+            <circle class="ring-fill" id="ring-fill" cx="50" cy="50" r="40"
+              stroke-dasharray="251.2" stroke-dashoffset="251.2"/>
+          </svg>
+          <div class="ring-label">
+            <span id="ring-pct">0%</span>
+            <small>COMPLETE</small>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Task Area -->
+    <section class="task-area">
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <div class="search-wrap">
+          <span class="search-icon">⌕</span>
+          <input type="text" id="search-input" class="search-input" placeholder="SEARCH TASKS..." />
+        </div>
+        <div class="sort-wrap">
+          <label class="sort-label">SORT:</label>
+          <select id="sort-select" class="sort-select">
+            <option value="created">CREATED</option>
+            <option value="duedate">DUE DATE</option>
+            <option value="priority">PRIORITY</option>
+            <option value="name">NAME</option>
+          </select>
+        </div>
+        <button class="add-btn" id="open-modal-btn">
+          <span>+</span> NEW TASK
+        </button>
+      </div>
+
+      <!-- Task List -->
+      <div class="task-list" id="task-list">
+        <div class="empty-state" id="empty-state">
+          <div class="empty-icon">⬡</div>
+          <div class="empty-text">NO TASKS FOUND</div>
+          <div class="empty-sub">Click NEW TASK to begin mission</div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Modal Overlay -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal" id="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="modal-title">// NEW TASK</div>
+        <button class="modal-close" id="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-group">
+          <label class="field-label">TASK TITLE <span class="required">*</span></label>
+          <input type="text" id="task-title" class="field-input" placeholder="Enter mission objective..." maxlength="100"/>
+        </div>
+        <div class="field-group">
+          <label class="field-label">DESCRIPTION</label>
+          <textarea id="task-desc" class="field-input field-textarea" placeholder="Additional details..." rows="3"></textarea>
+        </div>
+        <div class="field-row">
+          <div class="field-group flex-1">
+            <label class="field-label">PRIORITY <span class="required">*</span></label>
+            <div class="priority-selector" id="priority-selector">
+              <button class="prio-btn" data-prio="low">LOW</button>
+              <button class="prio-btn active" data-prio="medium">MEDIUM</button>
+              <button class="prio-btn" data-prio="high">HIGH</button>
+              <button class="prio-btn" data-prio="critical">CRITICAL</button>
+            </div>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field-group flex-1">
+            <label class="field-label">DUE DATE</label>
+            <input type="date" id="task-due" class="field-input" />
+          </div>
+          <div class="field-group flex-1">
+            <label class="field-label">CATEGORY</label>
+            <input type="text" id="task-cat" class="field-input" placeholder="e.g. Work, Personal..." />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="cancel-btn" id="cancel-btn">CANCEL</button>
+          <button class="save-btn" id="save-btn">DEPLOY TASK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
